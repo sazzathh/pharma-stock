@@ -10,11 +10,12 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
-    "fastapi[standard]>=0.165.2",
+    "fastapi>=0.165.2",
     "greenlet>=3.5.6",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
 ]
 
 [tool.uv]
