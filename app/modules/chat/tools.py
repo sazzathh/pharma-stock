@@ -53,6 +53,21 @@ PHARMACY_TOOLS: list[ToolSpec] = [
             },
         },
     ),
+    ToolSpec(
+        name="search_pharmacy_guidelines",
+        description="Search Bangladesh pharmacy SOPs, DGDA prescription/antibiotic dispensing rules, cold-chain storage guidelines, and return/expiry policies.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Policy or clinical dispensing question (e.g., 'antibiotic prescription rule', 'insulin storage temperature', 'return policy').",
+                }
+            },
+            "required": ["query"],
+        },
+    ),
+
 ]
 
 
@@ -156,5 +171,17 @@ def build_tool_runner(session: AsyncSession) -> ToolRunner:
             }
 
         return {"error": f"Unknown tool: {name}"}
+        if name == "search_pharmacy_guidelines":
+            from app.integrations.embeddings.dependencies import get_embedding_client
+            from app.modules.knowledge.repositories import KnowledgeRepository
+            from app.modules.knowledge.services import KnowledgeService
+
+            kb = KnowledgeService(
+                repo=KnowledgeRepository(session),
+                embedder=get_embedding_client(),
+            )
+            res = await kb.search(query=str(args.get("query", "")), top_k=3)
+            return res.model_dump()
+
 
     return run_tool

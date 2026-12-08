@@ -1,9 +1,8 @@
 from functools import lru_cache
 
-from pydantic import SecretStr,Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
-
 
 
 class Settings(BaseSettings):
@@ -23,8 +22,11 @@ class Settings(BaseSettings):
     DB_NAME: str = "pharma_stock"
     DB_SCHEMA: str = "public"
 
-    GEMINI_API_KEY:SecretStr = Field(...,min_length=10)
-    GEMINI_MODEL:str ="gemini-3.5-flash-lite"
+    GEMINI_API_KEY: SecretStr = Field(..., min_length=10)
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
+    EMBEDDING_BASE_URL: str = "http://embedder:80"
+    EMBEDDING_MODEL: str = "unsloth/embeddinggemma-300m"
 
     @property
     def DATABASE_URL(self) -> URL:
