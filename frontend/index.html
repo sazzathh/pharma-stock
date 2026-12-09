@@ -129,7 +129,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}dt{col
 <script>
 (()=>{
 "use strict";
-const DEFAULT_API="http://localhost:8002/api/v1";
+const DEFAULT_API=`${window.location.origin}/api/v1`;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
