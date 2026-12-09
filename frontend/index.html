@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmaStock – pharmacy inventory and assistant</title>
+<meta name="description" content="Stock, prices, generic substitutes and DGDA guidance for retail pharmacies in Bangladesh.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f7f6;--panel:#fff;--ink:#13262b;--muted:#566b70;--line:#d3dfdd;--brand:#0b6b5d;--brand-ink:#fff;--soft:#e3f0ed;
+--ok:#1d6a39;--ok-bg:#dff2e5;--warn:#8a5200;--warn-bg:#fcefd0;--bad:#a3261e;--bad-bg:#fbe3e0;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#0e1a1d;--panel:#152428;--ink:#e6f0ee;--muted:#9bb2b6;--line:#26393d;--brand:#46c2ae;--brand-ink:#06201b;--soft:#1b3237;
+--ok:#7ad39a;--ok-bg:#16361f;--warn:#f0bd62;--warn-bg:#3a2b0c;--bad:#ff9a90;--bad-bg:#3d1a17;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.25rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo b{display:inline-block;width:26px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--brand) 50%,var(--soft) 50%);border:2px solid var(--brand)}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:8px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:700}
+nav a[aria-current=page]{background:var(--soft);color:var(--brand)}
+.right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}.dot.up{background:var(--ok)}.dot.down{background:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{color:var(--bad)}.btn.sm{padding:4px 10px;font-weight:400}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:1.15rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input[type=search],.tools select,.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 12px;width:100%}
+.tools input[type=search]{flex:1;min-width:220px;width:auto}.tools select{width:auto;max-width:260px}
+.chk{display:flex;gap:6px;align-items:center;cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-weight:700;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.link{background:none;border:0;padding:0;cursor:pointer;font-weight:700;text-align:left;font-size:1rem;color:var(--ink)}
+.link:hover{color:var(--brand);text-decoration:underline}
+.small{font-size:.88rem;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.82rem;font-weight:700}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.low{background:var(--warn-bg);color:var(--warn)}.tag.out,.tag.rx{background:var(--bad-bg);color:var(--bad)}.tag.soon{background:var(--warn-bg);color:var(--warn)}.tag.admin{background:var(--soft);color:var(--brand)}
+.stock{display:flex;align-items:center;gap:8px;min-width:150px}
+.meter{width:54px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.meter.low i{background:#d89a1d}.meter.out i{background:var(--bad)}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.empty{padding:36px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+.err{background:var(--bad-bg);color:var(--bad);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:8px;margin:10px 0}
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:420px}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78ch;padding:10px 14px;border-radius:12px;width:fit-content}
+.msg.user{align-self:flex-end;background:var(--brand);color:var(--brand-ink);white-space:pre-wrap}
+.msg.bot{background:var(--soft)}.msg.bot p{margin:0 0 .5em}.msg.bot p:last-child{margin:0}.msg.bot ul{margin:.3em 0;padding-left:1.2em}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.calls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.calls code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.82rem}
+.ask{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}
+.ask textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.sugg button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 14px;cursor:pointer}.sugg button:hover{border-color:var(--brand)}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.25}}
+/* guidelines */
+.hit{padding:14px 18px;border-bottom:1px solid var(--line)}.hit:last-child{border-bottom:0}.hit p{margin:6px 0 0;white-space:pre-wrap;max-width:80ch}
+details.panel{margin-top:18px;padding:12px 16px}summary{cursor:pointer;font-weight:700}
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:22px;width:min(560px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(8,20,22,.55)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .wide{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-weight:700;margin-bottom:3px;font-size:.92rem}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:12px 0}dt{color:var(--muted)}dd{margin:0}
+.tabs{display:flex;gap:4px;margin-bottom:14px}.tabs button{flex:1;padding:8px;border:0;border-bottom:3px solid var(--line);background:none;cursor:pointer;font-weight:700;color:var(--muted)}.tabs button[aria-selected=true]{border-color:var(--brand);color:var(--brand)}
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:20;width:min(92vw,420px)}
+.toast{background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.toast.bad{background:var(--bad);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo"><b></b>PharmaStock</div>
+  <nav aria-label="Main">
+    <a href="#/inventory" data-v="inventory">Inventory</a>
+    <a href="#/assistant" data-v="assistant">Assistant</a>
+    <a href="#/guidelines" data-v="guidelines">Guidelines</a>
+  </nav>
+  <div class="right">
+    <span class="dot" id="dot" role="img" aria-label="API status unknown" title="API status"></span>
+    <button class="btn sm" id="btnSettings" title="Change the API address">Settings</button>
+    <span id="who"></span>
+  </div>
+</div></header>
+<main id="app"></main>
+<div id="toasts" aria-live="polite"></div>
+
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <h2 id="authTitle">Sign in to PharmaStock</h2>
+  <div class="tabs" role="tablist"><button role="tab" id="tabIn" aria-selected="true">Sign in</button><button role="tab" id="tabUp" aria-selected="false">Create account</button></div>
+  <form id="authForm" novalidate>
+    <div class="field" id="nameRow" hidden><label for="aName">Full name</label><input id="aName" autocomplete="name" minlength="2" maxlength="120"></div>
+    <div class="field" style="margin-top:10px"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required></div>
+    <div class="field" style="margin-top:10px"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required minlength="6"></div>
+    <p class="small" id="authHint">Browsing stock and chatting need no account. Signing in lets pharmacy admins add and edit medicines.</p>
+    <div class="err" id="authErr" hidden></div>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" id="authGo">Sign in</button></div>
+  </form>
+</dialog>
+<dialog id="detailDlg"></dialog>
+<dialog id="formDlg"></dialog>
+<dialog id="setDlg">
+  <h2>API address</h2>
+  <p class="small">Where the PharmaStock backend lives. Use your Render URL ending in <code>/api/v1</code> when deployed.</p>
+  <div class="field"><input id="apiUrl" type="url" aria-label="API base URL"></div>
+  <div class="actions"><button class="btn" id="apiReset">Use default</button><button class="btn" data-close>Cancel</button><button class="btn primary" id="apiSave">Save</button></div>
+</dialog>
+
+<script>
+(()=>{
+"use strict";
+const DEFAULT_API="http://localhost:8002/api/v1";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+let API=store.get("ps.api")||DEFAULT_API, token=store.get("ps.token"), user=null;
+try{user=JSON.parse(store.get("ps.user")||"null")}catch{}
+const isAdmin=()=>user&&user.role==="admin";
+const taka=p=>"৳"+Number(p).toFixed(2);
+const fmtDate=iso=>new Date(iso+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const daysTo=iso=>Math.round((Date.parse(iso+"T00:00:00Z")-Date.now())/864e5);
+
+/* ---------- API ---------- */
+function errMsg(d,s){
+  if(d&&Array.isArray(d.errors)&&d.errors.length)return d.errors.map(e=>`${(e.loc||[]).slice(1).join(".")||"input"}: ${e.msg}`).join("; ");
+  return d&&typeof d.detail==="string"?d.detail:`Request failed (${s}).`;
+}
+async function api(path,{method="GET",body}={}){
+  const h={Accept:"application/json"};
+  if(body)h["Content-Type"]="application/json";
+  if(token)h.Authorization="Bearer "+token;
+  let r;
+  try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}
+  catch{throw new Error(`Can't reach the API at ${API}. Check that the backend is running and the address in Settings is correct.`)}
+  if(r.status===204)return null;
+  let d=null;try{d=await r.json()}catch{}
+  if(!r.ok){
+    if(r.status===401&&token&&!path.startsWith("/auth/")){signOut();toast("Your session expired. Please sign in again.","bad")}
+    throw new Error(errMsg(d,r.status));
+  }
+  return d;
+}
+function toast(msg,kind=""){const t=document.createElement("div");t.className="toast "+kind;t.textContent=msg;$("#toasts").append(t);setTimeout(()=>t.remove(),4500)}
+
+/* ---------- auth ---------- */
+function saveAuth(res){token=res.access_token;user=res.user;store.set("ps.token",token);store.set("ps.user",JSON.stringify(user));drawWho()}
+function signOut(){token=null;user=null;store.set("ps.token",null);store.set("ps.user",null);drawWho();route()}
+function drawWho(){
+  $("#who").innerHTML=user
+   ?`<span>${esc(user.full_name)} <span class="tag ${isAdmin()?"admin":""}">${esc(user.role)}</span></span> <button class="btn sm" id="btnOut">Sign out</button>`
+   :`<button class="btn primary sm" id="btnIn">Sign in</button>`;
+}
+let mode="in";
+function setMode(m){
+  mode=m;$("#tabIn").setAttribute("aria-selected",m==="in");$("#tabUp").setAttribute("aria-selected",m==="up");
+  $("#nameRow").hidden=m==="in";$("#authGo").textContent=m==="in"?"Sign in":"Create account";
+  $("#aPass").autocomplete=m==="in"?"current-password":"new-password";$("#authErr").hidden=true;
+}
+function openAuth(m="in"){setMode(m);$("#authDlg").showModal();$("#aEmail").focus()}
+$("#tabIn").onclick=()=>setMode("in");$("#tabUp").onclick=()=>setMode("up");
+$("#authForm").onsubmit=async e=>{
+  e.preventDefault();const err=$("#authErr"),btn=$("#authGo");err.hidden=true;
+  const email=$("#aEmail").value.trim(),password=$("#aPass").value,full_name=$("#aName").value.trim();
+  if(!email||!password||(mode==="up"&&full_name.length<2)){err.textContent="Fill in every field.";err.hidden=false;return}
+  if(mode==="up"&&password.length<6){err.textContent="Password needs at least 6 characters.";err.hidden=false;return}
+  btn.disabled=true;
+  try{
+    saveAuth(await api(mode==="in"?"/auth/login":"/auth/register",{method:"POST",body:mode==="in"?{email,password}:{email,password,full_name}}));
+    $("#authDlg").close();$("#authForm").reset();toast(`Welcome, ${user.full_name}.`);route();
+  }catch(x){err.textContent=x.message;err.hidden=false}finally{btn.disabled=false}
+};
+
+/* ---------- inventory ---------- */
+const S={q:"",cat:"",inStock:false,low:false,offset:0,limit:20,total:0,items:[],cats:[]};
+const stockInfo=m=>m.stock_quantity===0?["out","Out of stock"]:m.stock_quantity<=m.reorder_level?["low","Low"]:["ok","In stock"];
+const meterPct=m=>m.reorder_level>0?Math.min(100,m.stock_quantity/(m.reorder_level*3)*100):(m.stock_quantity?100:0);
+function expiryTag(iso){const d=daysTo(iso);return d<0?'<span class="tag out">Expired</span>':d<=180?`<span class="tag soon">${d} days left</span>`:""}
+
+function viewInventory(){
+  $("#app").innerHTML=`<h1>Inventory</h1><p class="sub">Search the shelf, check what is running low, and find a cheaper in-stock brand with the same ingredient.</p>
+  <div class="tools"><input type="search" id="q" placeholder="Search brand, generic name or maker" aria-label="Search medicines" value="${esc(S.q)}">
+   <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+   <label class="chk"><input type="checkbox" id="inS" ${S.inStock?"checked":""}> In stock only</label>
+   <label class="chk"><input type="checkbox" id="lowS" ${S.low?"checked":""}> Low stock only</label>
+   ${isAdmin()?'<button class="btn primary" id="addMed">Add medicine</button>':""}</div>
+  <div class="panel" id="list" aria-live="polite"></div>`;
+  fillCats();
+  let t;$("#q").oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value.trim();S.offset=0;loadList()},300)};
+  $("#cat").onchange=e=>{S.cat=e.target.value;S.offset=0;loadList()};
+  $("#inS").onchange=e=>{S.inStock=e.target.checked;S.offset=0;loadList()};
+  $("#lowS").onchange=e=>{S.low=e.target.checked;S.offset=0;loadList()};
+  if(isAdmin())$("#addMed").onclick=()=>openForm();
+  loadList();loadCats();
+}
+function fillCats(){const c=$("#cat");if(!c)return;c.innerHTML='<option value="">All categories</option>'+S.cats.map(x=>`<option ${x===S.cat?"selected":""}>${esc(x)}</option>`).join("")}
+async function loadCats(){try{const d=await api("/medicines?limit=100");S.cats=[...new Set(d.items.map(i=>i.category))].sort();fillCats()}catch{}}
+async function loadList(){
+  const box=$("#list");if(!box)return;box.innerHTML='<div class="empty">Loading medicines…</div>';
+  const p=new URLSearchParams({limit:S.limit,offset:S.offset});
+  if(S.q)p.set("search",S.q);if(S.cat)p.set("category",S.cat);if(S.inStock)p.set("in_stock_only","true");if(S.low)p.set("low_stock_only","true");
+  try{const d=await api("/medicines?"+p);S.items=d.items;S.total=d.total;drawList()}
+  catch(x){box.innerHTML=`<div class="err" style="margin:14px">${esc(x.message)} <button class="btn sm" id="retry">Try again</button></div>`;$("#retry").onclick=loadList}
+}
+function drawList(){
+  const box=$("#list");
+  if(!S.items.length){box.innerHTML=`<div class="empty"><b>No medicines match</b>Try a shorter search or clear the filters.</div>`;return}
+  const from=S.offset+1,to=S.offset+S.items.length;
+  box.innerHTML=`<div class="scroll"><table><thead><tr><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Shelf</th></tr></thead><tbody>`+
+  S.items.map(m=>{const [k,l]=stockInfo(m);return `<tr>
+   <td><button class="link" data-id="${m.id}">${esc(m.brand_name)}</button> ${m.requires_prescription?'<span class="tag rx" title="Needs a prescription">Rx</span>':""}<div class="small">${esc(m.generic_name)} ${esc(m.strength)} · ${esc(m.dosage_form)}</div></td>
+   <td class="small">${esc(m.category)}</td><td>${taka(m.unit_price)}</td>
+   <td><div class="stock"><span class="meter ${k}"><i style="width:${meterPct(m)}%"></i></span><span><span class="tag ${k}">${l}</span> <span class="small">${m.stock_quantity}</span></span></div></td>
+   <td class="small">${fmtDate(m.expiry_date)} ${expiryTag(m.expiry_date)}</td><td class="small">${esc(m.shelf_location||"–")}</td></tr>`}).join("")+
+  `</tbody></table></div><div class="pager"><span class="small">Showing ${from}–${to} of ${S.total}</span><span>
+   <button class="btn sm" id="prev" ${S.offset===0?"disabled":""}>Previous</button> <button class="btn sm" id="next" ${to>=S.total?"disabled":""}>Next</button></span></div>`;
+  $$("[data-id]",box).forEach(b=>b.onclick=()=>openDetail(+b.dataset.id));
+  $("#prev").onclick=()=>{S.offset=Math.max(0,S.offset-S.limit);loadList()};
+  $("#next").onclick=()=>{S.offset+=S.limit;loadList()};
+}
+async function openDetail(id){
+  const m=S.items.find(i=>i.id===id);if(!m)return;const dlg=$("#detailDlg"),[k,l]=stockInfo(m);
+  dlg.innerHTML=`<h2>${esc(m.brand_name)}</h2><div class="small">${esc(m.generic_name)} ${esc(m.strength)} · ${esc(m.dosage_form)} · ${esc(m.manufacturer)}</div>
+  ${m.requires_prescription?'<div class="err">Prescription required. Check a valid prescription before dispensing.</div>':""}
+  <dl><dt>Price</dt><dd>${taka(m.unit_price)}</dd><dt>Stock</dt><dd><span class="tag ${k}">${l}</span> ${m.stock_quantity} units (reorder at ${m.reorder_level})</dd>
+  <dt>Expiry</dt><dd>${fmtDate(m.expiry_date)} ${expiryTag(m.expiry_date)}</dd><dt>Category</dt><dd>${esc(m.category)}</dd><dt>Shelf</dt><dd>${esc(m.shelf_location||"–")}</dd>${m.notes?`<dt>Notes</dt><dd>${esc(m.notes)}</dd>`:""}</dl>
+  <h2>Same ingredient, in stock</h2><div id="subs" class="small">Looking for substitutes…</div>
+  <div class="actions">${isAdmin()?'<button class="btn danger" id="del">Delete</button><button class="btn" id="edit">Edit</button>':""}<button class="btn primary" data-close>Close</button></div>`;
+  dlg.showModal();
+  if(isAdmin()){$("#edit",dlg).onclick=()=>{dlg.close();openForm(m)};$("#del",dlg).onclick=()=>confirmDelete(m)}
+  try{const s=await api(`/medicines/${id}/substitutes`);$("#subs",dlg).innerHTML=s.length?
+    `<table style="min-width:0">`+s.map(x=>`<tr><td><b>${esc(x.brand_name)}</b><div class="small">${esc(x.manufacturer)}</div></td><td>${taka(x.unit_price)}</td><td class="small">${x.stock_quantity} in stock</td></tr>`).join("")+`</table>`
+    :"No other in-stock brand with the same generic name and strength.";}
+  catch(x){$("#subs",dlg).textContent=x.message}
+}
+function confirmDelete(m){
+  const dlg=$("#detailDlg");
+  dlg.innerHTML=`<h2>Delete ${esc(m.brand_name)}?</h2><p>This removes the medicine from the inventory for everyone. It cannot be undone.</p><div class="err" id="delErr" hidden></div>
+  <div class="actions"><button class="btn" data-close>Keep it</button><button class="btn danger" id="go">Delete medicine</button></div>`;
+  $("#go",dlg).onclick=async()=>{try{await api("/medicines/"+m.id,{method:"DELETE"});dlg.close();toast(`${m.brand_name} deleted.`);loadList();loadCats()}catch(x){const e=$("#delErr",dlg);e.textContent=x.message;e.hidden=false}};
+}
+const FIELDS=[["brand_name","Brand name","text"],["generic_name","Generic name","text"],["manufacturer","Manufacturer","text"],["category","Category","text","cats"],
+ ["dosage_form","Dosage form","text","forms"],["strength","Strength (e.g. 500mg)","text"],["unit_price","Unit price (৳)","number"],["stock_quantity","Stock quantity","number"],
+ ["reorder_level","Reorder level","number"],["expiry_date","Expiry date","date"],["shelf_location","Shelf location","text"]];
+function openForm(m){
+  const dlg=$("#formDlg"),v=m||{stock_quantity:0,reorder_level:20};
+  dlg.innerHTML=`<h2>${m?"Edit "+esc(m.brand_name):"Add a medicine"}</h2><form id="mf" novalidate><div class="grid">`+
+  FIELDS.map(([n,l,t,dl])=>`<div class="field"><label for="f_${n}">${l}</label><input id="f_${n}" type="${t}" ${t==="number"?(n==="unit_price"?'min="0.01" step="0.01"':'min="0" step="1"'):""} ${dl?`list="dl_${dl}"`:""} value="${esc(v[n]??"")}" ${n==="shelf_location"?"":"required"}></div>`).join("")+
+  `<div class="field wide"><label for="f_notes">Notes</label><textarea id="f_notes" rows="2">${esc(v.notes||"")}</textarea></div>
+  <label class="chk wide"><input type="checkbox" id="f_rx" ${v.requires_prescription?"checked":""}> Requires a prescription</label></div>
+  <datalist id="dl_cats">${S.cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist><datalist id="dl_forms"><option>Tablet<option>Capsule<option>Syrup<option>Injection<option>Inhaler<option>Powder Sachet<option>Cream</datalist>
+  <div class="err" id="mfErr" hidden></div><div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">${m?"Save changes":"Add medicine"}</button></div></form>`;
+  dlg.showModal();
+  $("#mf",dlg).onsubmit=async e=>{
+    e.preventDefault();const err=$("#mfErr",dlg);err.hidden=true;const body={};
+    for(const[n,,t]of FIELDS){const raw=$("#f_"+n,dlg).value.trim();body[n]=t==="number"?(n==="unit_price"?Number(raw).toFixed(2):parseInt(raw,10)):(raw||(n==="shelf_location"?null:raw))}
+    body.notes=$("#f_notes",dlg).value.trim()||null;body.requires_prescription=$("#f_rx",dlg).checked;
+    const bad=FIELDS.find(([n,,t])=>n!=="shelf_location"&&(body[n]===""||body[n]==null||(t==="number"&&Number.isNaN(+body[n]))));
+    if(bad){err.textContent=`Fill in "${bad[1]}".`;err.hidden=false;return}
+    try{await api(m?"/medicines/"+m.id:"/medicines",{method:m?"PATCH":"POST",body});dlg.close();toast(m?"Changes saved.":`${body.brand_name} added.`);loadList();loadCats()}
+    catch(x){err.textContent=x.message;err.hidden=false}
+  };
+}
+
+/* ---------- assistant ---------- */
+const chat={history:[],busy:false};
+const SUGGEST=["Is Napa in stock?","Sergel is out of stock. What can I give instead?","Which medicines are low or expiring soon?","Can I sell azithromycin without a prescription?"];
+function md(t){
+  const out=[];let list=false;
+  for(const raw of esc(t).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>").split("\n")){
+    const m=raw.match(/^\s*[*-]\s+(.*)/);
+    if(m){if(!list){out.push("<ul>");list=true}out.push("<li>"+m[1]+"</li>")}
+    else{if(list){out.push("</ul>");list=false}if(raw.trim())out.push("<p>"+raw+"</p>")}
+  }
+  if(list)out.push("</ul>");return out.join("");
+}
+function viewAssistant(){
+  $("#app").innerHTML=`<h1>Assistant</h1><p class="sub">Ask about stock, prices, shelf location, expiry or dispensing rules. It looks up your live inventory and the pharmacy guidelines before it answers.</p>
+  <div class="panel chat"><div class="log" id="log" role="log" aria-live="polite"></div>
+  <form class="ask" id="ask"><textarea id="msg" rows="2" maxlength="2000" placeholder="Ask about a medicine, for example: Is Ace in stock?" aria-label="Your question"></textarea><button class="btn primary" id="send">Send</button></form></div>`;
+  const log=$("#log");
+  if(!chat.history.length)log.innerHTML=`<div class="empty"><b>What do you need to know?</b>Try one of these.<div class="sugg">${SUGGEST.map(s=>`<button type="button">${esc(s)}</button>`).join("")}</div></div>`;
+  else chat.history.forEach(m=>bubble(m.role==="user"?"user":"bot",m.content,m.calls));
+  $$(".sugg button").forEach(b=>b.onclick=()=>send(b.textContent));
+  $("#ask").onsubmit=e=>{e.preventDefault();send($("#msg").value)};
+  $("#msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("#msg").value)}};
+}
+function bubble(cls,text,calls){
+  const log=$("#log");if(!log)return null;$(".empty",log)?.remove();
+  const d=document.createElement("div");d.className="msg "+cls;
+  d.innerHTML=cls==="user"?esc(text):cls==="bot"?md(text):esc(text);
+  if(calls&&calls.length)d.insertAdjacentHTML("beforeend",`<div class="calls" title="Database lookups the assistant made">${calls.map(c=>`<code>${esc(c)}</code>`).join("")}</div>`);
+  log.append(d);log.scrollTop=log.scrollHeight;return d;
+}
+async function send(text){
+  text=text.trim();if(!text||chat.busy)return;chat.busy=true;$("#send").disabled=true;$("#msg").value="";
+  bubble("user",text);const wait=bubble("bot","");wait.innerHTML='<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
+  try{
+    const r=await api("/chat",{method:"POST",body:{message:text,history:chat.history.slice(-20).map(({role,content})=>({role,content}))}});
+    chat.history.push({role:"user",content:text},{role:"assistant",content:r.reply,calls:r.tool_calls});
+    wait.remove();bubble("bot",r.reply||"(No answer returned.)",r.tool_calls);
+  }catch(x){wait.className="msg bad";wait.textContent=x.message}
+  chat.busy=false;const s=$("#send");if(s){s.disabled=false;$("#msg").focus()}
+}
+
+/* ---------- guidelines (RAG search) ---------- */
+function viewGuidelines(){
+  $("#app").innerHTML=`<h1>Guidelines</h1><p class="sub">Search the pharmacy SOP and DGDA rules by meaning, not exact words. Results show how closely each passage matches.</p>
+  <form class="tools" id="gf"><input type="search" id="gq" placeholder="For example: how do I store insulin?" aria-label="Search guidelines" minlength="2" required>
+  <select id="gk" aria-label="Number of results"><option value="3">Top 3</option><option value="4" selected>Top 4</option><option value="6">Top 6</option></select><button class="btn primary">Search</button></form>
+  <div class="panel" id="gres"><div class="empty"><b>Ask a policy question</b>Antibiotic rules, cold storage, returns, near-expiry stock.</div></div>
+  ${isAdmin()?`<details class="panel"><summary>Add a guideline document</summary><form id="gi" class="grid" style="margin-top:12px">
+   <div class="field"><label for="gs">Source name</label><input id="gs" required placeholder="pharmacy_sop.md"></div><div class="field"><label for="gt">Title</label><input id="gt" required></div>
+   <div class="field wide"><label for="gc">Content (Markdown, at least 10 characters)</label><textarea id="gc" rows="6" required minlength="10"></textarea></div>
+   <div class="wide small">Using an existing source name replaces that document.</div><div class="err wide" id="giErr" hidden></div><div class="wide actions"><button class="btn primary">Add document</button></div></form></details>`:""}`;
+  $("#gf").onsubmit=async e=>{
+    e.preventDefault();const q=$("#gq").value.trim(),box=$("#gres");if(q.length<2)return;box.innerHTML='<div class="empty">Searching…</div>';
+    try{const d=await api(`/knowledge/search?q=${encodeURIComponent(q)}&top_k=${$("#gk").value}`);
+      box.innerHTML=d.found?d.hits.map(h=>`<div class="hit"><b>${esc(h.title)}</b> <span class="tag ok">${Math.round(h.similarity*100)}% match</span><div class="small">${esc(h.source)}</div><p>${esc(h.content)}</p></div>`).join("")
+       :`<div class="empty"><b>Nothing relevant found</b>${esc(d.message)}</div>`}
+    catch(x){box.innerHTML=`<div class="err" style="margin:14px">${esc(x.message)}</div>`}
+  };
+  if(isAdmin())$("#gi").onsubmit=async e=>{
+    e.preventDefault();const err=$("#giErr");err.hidden=true;
+    try{const r=await api("/knowledge/ingest",{method:"POST",body:{source:$("#gs").value.trim(),title:$("#gt").value.trim(),content:$("#gc").value}});toast(`${r.chunks_ingested} passages added from ${r.source}.`);$("#gi").reset()}
+    catch(x){err.textContent=x.message;err.hidden=false}
+  };
+}
+
+/* ---------- shell ---------- */
+const VIEWS={inventory:viewInventory,assistant:viewAssistant,guidelines:viewGuidelines};
+function route(){
+  const v=(location.hash.match(/^#\/(\w+)/)||[])[1];const name=VIEWS[v]?v:"inventory";
+  $$("nav a").forEach(a=>a.dataset.v===name?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  VIEWS[name]();
+}
+async function ping(){
+  const d=$("#dot");try{const r=await fetch(API+"/health");const ok=r.ok;d.className="dot "+(ok?"up":"down");d.setAttribute("aria-label",ok?"API connected":"API unreachable");d.title=ok?"API connected":"API unreachable"}
+  catch{d.className="dot down";d.setAttribute("aria-label","API unreachable");d.title=`API unreachable at ${API}`}
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]"))e.target.closest("dialog").close();
+  if(e.target.id==="btnIn")openAuth();if(e.target.id==="btnOut"){signOut();toast("Signed out.")}
+});
+$("#btnSettings").onclick=()=>{$("#apiUrl").value=API;$("#setDlg").showModal()};
+$("#apiSave").onclick=()=>{const v=$("#apiUrl").value.trim().replace(/\/+$/,"");if(!v)return;API=v;store.set("ps.api",v);$("#setDlg").close();toast("API address saved.");ping();route()};
+$("#apiReset").onclick=()=>{API=DEFAULT_API;store.set("ps.api",null);$("#apiUrl").value=API};
+addEventListener("hashchange",route);
+drawWho();route();ping();setInterval(ping,30000);
+if(token)api("/auth/me").then(u=>{user=u;store.set("ps.user",JSON.stringify(u));drawWho();route()}).catch(()=>{});
+})();
+</script>
+</body>
+</html>

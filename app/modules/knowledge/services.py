@@ -55,7 +55,15 @@ class KnowledgeService:
         return len(created)
 
     async def search(self, query: str, top_k: int = 4) -> KnowledgeSearchResponse:
-        query_vec = await self.embedder.embed_one(query)
+        try:
+            query_vec = await self.embedder.embed_one(query)
+        except Exception:
+            return KnowledgeSearchResponse(
+                query=query,
+                found=False,
+                message="Embedding service is offline in cloud mode; policy vector search unavailable.",
+                hits=[],
+            )
         results = await self.repo.search_similar(query_vec, top_k=top_k)
         hits = [
             KnowledgeHit(

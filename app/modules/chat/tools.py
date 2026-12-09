@@ -170,7 +170,7 @@ def build_tool_runner(session: AsyncSession) -> ToolRunner:
                 ],
             }
 
-        return {"error": f"Unknown tool: {name}"}
+        
         if name == "search_pharmacy_guidelines":
             from app.integrations.embeddings.dependencies import get_embedding_client
             from app.modules.knowledge.repositories import KnowledgeRepository
@@ -183,5 +183,5 @@ def build_tool_runner(session: AsyncSession) -> ToolRunner:
             res = await kb.search(query=str(args.get("query", "")), top_k=3)
             return res.model_dump()
 
-
+        return {"error": f"Unknown tool: {name}"}
     return run_tool

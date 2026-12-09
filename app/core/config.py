@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     EMBEDDING_BASE_URL: str = "http://embedder:80"
     EMBEDDING_MODEL: str = "unsloth/embeddinggemma-300m"
 
+    JWT_SECRET: SecretStr = Field(..., min_length=32)
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 30
+
+
     @property
     def DATABASE_URL(self) -> URL:
         return URL.create(

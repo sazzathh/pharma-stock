@@ -5,13 +5,14 @@ from app.modules.knowledge.schemas import (
     KnowledgeIngestRequest,
     KnowledgeSearchResponse,
 )
+from app.modules.users.dependencies import AdminUserDep
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
 
 @router.post("/ingest", status_code=status.HTTP_201_CREATED)
 async def ingest_document(
-    payload: KnowledgeIngestRequest, service: KnowledgeServiceDep
+    payload: KnowledgeIngestRequest, service: KnowledgeServiceDep, _: AdminUserDep
 ) -> dict[str, str | int]:
     count = await service.ingest(payload)
     return {"source": payload.source, "chunks_ingested": count}

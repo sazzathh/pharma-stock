@@ -7,6 +7,7 @@ from app.modules.medicines.schemas import (
     MedicineUpdate,
 )
 from app.modules.medicines.services import MedicineServiceDep
+from app.modules.users.dependencies import AdminUserDep
 
 router = APIRouter(prefix="/medicines", tags=["medicines"])
 
@@ -55,7 +56,7 @@ async def get_generic_substitutes(
 
 @router.post("", response_model=MedicineOut, status_code=status.HTTP_201_CREATED)
 async def create_medicine(
-    payload: MedicineCreate, service: MedicineServiceDep
+    payload: MedicineCreate, service: MedicineServiceDep, _: AdminUserDep
 ) -> MedicineOut:
     medicine = await service.create_medicine(payload)
     return MedicineOut.model_validate(medicine)
@@ -63,12 +64,17 @@ async def create_medicine(
 
 @router.patch("/{medicine_id}", response_model=MedicineOut)
 async def update_medicine(
-    medicine_id: int, payload: MedicineUpdate, service: MedicineServiceDep
+    medicine_id: int,
+    payload: MedicineUpdate,
+    service: MedicineServiceDep,
+    _: AdminUserDep,
 ) -> MedicineOut:
     medicine = await service.update_medicine(medicine_id, payload)
     return MedicineOut.model_validate(medicine)
 
 
 @router.delete("/{medicine_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_medicine(medicine_id: int, service: MedicineServiceDep) -> None:
+async def delete_medicine(
+    medicine_id: int, service: MedicineServiceDep, _: AdminUserDep
+) -> None:
     await service.delete_medicine(medicine_id)
