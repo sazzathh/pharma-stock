@@ -39,7 +39,7 @@ async def main() -> None:
             await check_session(session, "MCP stdio transport")
 
     # 2. Verify Streamable HTTP transport (/mcp)
-    async with streamable_http_client("http://localhost:8002/mcp") as (read, write):
+    async with streamable_http_client("http://localhost:8002/mcp/") as (read, write):
 
         async with ClientSession(read, write) as session:
             await check_session(session, "MCP HTTP transport (/mcp)")

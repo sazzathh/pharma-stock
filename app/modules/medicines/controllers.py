@@ -6,7 +6,8 @@ from app.modules.medicines.schemas import (
     MedicineOut,
     MedicineUpdate,
 )
-from app.modules.medicines.services import MedicineServiceDep
+
+from app.modules.medicines.dependencies import MedicineServiceDep
 from app.modules.users.dependencies import AdminUserDep
 
 router = APIRouter(prefix="/medicines", tags=["medicines"])

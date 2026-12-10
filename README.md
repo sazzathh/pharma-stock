@@ -7,8 +7,9 @@ An AI stock assistant for retail pharmacies in Bangladesh. Staff can search the 
 | What | Link |
 | --- | --- |
 | Git repository | https://github.com/sazzathh/pharma-stock |
-| Video (Google Drive, anyone with the link can view) | **TODO: paste Drive link** |
-| Live API with Swagger | **TODO: paste Render URL**`/docs` |
+| Video (Google Drive, anyone with the link can view) | https://drive.google.com/file/d/1IWK1RJ2iJVam9h5I6eVbafcixANoVwDM/view?usp=sharing |
+| Live API with Swagger | https://pharma-stock-api-bzpw.onrender.com/docs |
+| Live Web App (Frontend UI) | https://pharma-stock-api-bzpw.onrender.com/ |
 
 ## Who it is for
 

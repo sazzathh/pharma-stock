@@ -95,8 +95,4 @@ class MedicineRepository:
         await self.session.flush()
 
 
-def get_medicine_repo(session: SessionDep) -> MedicineRepository:
-    return MedicineRepository(session)
 
-
-MedicineRepoDep = Annotated[MedicineRepository, Depends(get_medicine_repo)]

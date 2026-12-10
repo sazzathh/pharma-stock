@@ -12,11 +12,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(
-    payload: RegisterRequest, service: UserServiceDep
-) -> TokenResponse:
+async def register(payload: RegisterRequest, service: UserServiceDep) -> TokenResponse:
     return await service.register(payload)
-
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, service: UserServiceDep) -> TokenResponse:

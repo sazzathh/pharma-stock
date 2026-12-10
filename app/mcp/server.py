@@ -7,6 +7,7 @@ from mcp.server.streamable_http_manager import (
     StreamableHTTPASGIApp,
     StreamableHTTPSessionManager,
 )
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.shared.exceptions import MCPError
 
 from app.core.exceptions.errors import NotFoundError
@@ -144,5 +145,8 @@ server = Server(
     on_get_prompt=get_prompt,
 )
 
-session_manager = StreamableHTTPSessionManager(app=server)
+session_manager = StreamableHTTPSessionManager(
+    app=server,
+    security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+)
 mcp_asgi_app = StreamableHTTPASGIApp(session_manager)

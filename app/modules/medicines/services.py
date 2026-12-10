@@ -4,7 +4,7 @@ from fastapi import Depends
 
 from app.core.exceptions.errors import ConflictError, NotFoundError
 from app.modules.medicines.models import Medicine
-from app.modules.medicines.repositories import MedicineRepoDep, MedicineRepository
+from app.modules.medicines.repositories import MedicineRepository
 from app.modules.medicines.schemas import (
     MedicineCreate,
     MedicineListResponse,
@@ -78,8 +78,4 @@ class MedicineService:
         await self.repo.delete(medicine)
 
 
-def get_medicine_service(repo: MedicineRepoDep) -> MedicineService:
-    return MedicineService(repo)
 
-
-MedicineServiceDep = Annotated[MedicineService, Depends(get_medicine_service)]
